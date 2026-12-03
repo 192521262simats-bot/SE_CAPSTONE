@@ -1,234 +1,800 @@
 {
-  "version": 3,
+  "version": 6,
   "products": [
     {
-      "id": "search-g-shock-ga-2100-1a1dr-1795105870392-0",
-      "name": "G-Shock GA-2100-1A1DR",
-      "brand": "Casio",
-      "category": "Fashion",
-      "tagline": "The legendary carbon core guard 'CasiOak'",
+      "id": "search-wh-1000xm5-1796301069539-0",
+      "name": "WH-1000XM5",
+      "brand": "Sony",
+      "category": "Electronics",
+      "tagline": "Industry-leading noise cancellation",
       "keywords": [
-        "casio",
-        "g-shock"
+        "bluetooth",
+        "headphones"
       ],
+      "image": "/api/product-image?name=WH-1000XM5&brand=Sony&category=Electronics",
       "rating": 4.8,
-      "reviewCount": 310,
-      "msrp": 8995,
+      "reviewCount": 420,
+      "msrp": 34990,
       "history30d": [
-        8995,
-        8860,
-        8725,
-        8590,
-        8455,
-        8320,
-        8185,
-        8050,
-        7915,
-        7645
+        34990,
+        34090,
+        33190,
+        32290,
+        31390,
+        30490,
+        29590,
+        28690,
+        27790,
+        25990
       ],
       "specs": [
         {
-          "label": "Material",
-          "value": "Carbon Core Guard"
+          "label": "Battery",
+          "value": "30 Hours"
         },
         {
-          "label": "Water Resistance",
-          "value": "200m"
+          "label": "Drivers",
+          "value": "30mm"
         },
         {
-          "label": "Battery Life",
-          "value": "3 Years"
+          "label": "NC",
+          "value": "Dual Processor"
         },
         {
           "label": "Weight",
-          "value": "51g"
+          "value": "250g"
         }
       ],
       "offers": [
         {
           "storeId": "amazon",
           "storeName": "Amazon.in",
-          "price": 7645,
+          "price": 25990,
           "shipping": 0,
-          "cashback": 200,
-          "couponCode": "ICICISAVE",
-          "couponText": "10% off with ICICI",
+          "cashback": 2000,
+          "couponCode": "ICICISONY",
+          "couponText": "10% off ICICI cards",
           "deliveryDays": 1,
           "deliveryEta": "Tomorrow",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Prime delivery",
-          "url": "https://www.amazon.in"
+          "perk": "6 months No-cost EMI",
+          "url": "https://www.amazon.in/s?k=WH-1000XM5"
         },
         {
           "storeId": "flipkart",
           "storeName": "Flipkart",
-          "price": 7800,
+          "price": 26990,
           "shipping": 0,
-          "cashback": 500,
-          "couponCode": "FLASH500",
-          "couponText": "Flat 500 off",
+          "cashback": 1500,
+          "couponCode": "FLIPSONY",
+          "couponText": "Bank discount applied",
           "deliveryDays": 2,
           "deliveryEta": "2 days",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "1 year warranty",
-          "url": "https://www.flipkart.com"
+          "perk": "Gift card included",
+          "url": "https://www.flipkart.com/search?q=WH-1000XM5"
         },
         {
           "storeId": "croma",
           "storeName": "Croma",
-          "price": 8200,
+          "price": 27490,
           "shipping": 0,
-          "cashback": 0,
-          "couponCode": "NEWUSER",
-          "couponText": "Extra 5% off",
+          "cashback": 1000,
+          "couponCode": "CROMA1000",
+          "couponText": "Store exclusive",
           "deliveryDays": 1,
           "deliveryEta": "Tomorrow",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Authentic store support",
-          "url": "https://www.croma.com"
+          "perk": "Extended Warranty",
+          "url": "https://www.croma.com/searchB?q=WH-1000XM5%3Arelevance&text=WH-1000XM5"
+        },
+        {
+          "storeId": "jiomart",
+          "storeName": "JioMart",
+          "price": 28990,
+          "shipping": 0,
+          "cashback": 500,
+          "couponCode": "JIO10",
+          "couponText": "Welcome offer",
+          "deliveryDays": 2,
+          "deliveryEta": "2 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Loyalty points",
+          "url": "https://www.jiomart.com/search/WH-1000XM5"
         },
         {
           "storeId": "myntra",
           "storeName": "Myntra",
-          "price": 8995,
+          "price": 29990,
           "shipping": 0,
-          "cashback": 300,
-          "couponCode": "MYNTRA10",
-          "couponText": "10% off on first order",
+          "cashback": 0,
+          "couponCode": "MYNNEW",
+          "couponText": "No coupon",
           "deliveryDays": 3,
           "deliveryEta": "3 days",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Free returns",
-          "url": "https://www.myntra.com"
+          "perk": "Fast delivery",
+          "url": "https://www.myntra.com/wh-1000xm5"
         }
       ],
       "votes": {
-        "worthIt": 34,
+        "worthIt": 42,
         "waitForDrop": 5
       },
       "notes": [],
       "isDynamicSearch": true
     },
     {
-      "id": "search-g-shock-dw-5600e-1v-1795105870393-1",
-      "name": "G-Shock DW-5600E-1V",
-      "brand": "Casio",
-      "category": "Fashion",
-      "tagline": "The original digital icon",
+      "id": "search-quietcomfort-ultra-1796301069540-1",
+      "name": "QuietComfort Ultra",
+      "brand": "Bose",
+      "category": "Electronics",
+      "tagline": "Immersive sound that feels real",
       "keywords": [
-        "casio",
-        "g-shock"
+        "bluetooth",
+        "headphones"
       ],
+      "image": "/api/product-image?name=QuietComfort+Ultra&brand=Bose&category=Electronics",
       "rating": 4.7,
-      "reviewCount": 455,
-      "msrp": 5495,
+      "reviewCount": 605,
+      "msrp": 35900,
       "history30d": [
-        5495,
-        5412,
-        5329,
-        5247,
-        5164,
-        5081,
-        4998,
-        4915,
-        4833,
-        4670
+        35900,
+        35600,
+        35301,
+        35001,
+        34701,
+        34402,
+        34102,
+        33802,
+        33502,
+        32900
       ],
       "specs": [
         {
-          "label": "Display",
-          "value": "Digital"
-        },
-        {
-          "label": "Shock Resistance",
-          "value": "Standard"
-        },
-        {
           "label": "Battery",
-          "value": "CR2016"
+          "value": "24 Hours"
         },
         {
-          "label": "Features",
-          "value": "Stopwatch, Alarm"
+          "label": "Connectivity",
+          "value": "Bluetooth 5.3"
+        },
+        {
+          "label": "Charging",
+          "value": "USB-C"
+        },
+        {
+          "label": "ANC",
+          "value": "CustomTune Tech"
         }
       ],
       "offers": [
         {
           "storeId": "amazon",
           "storeName": "Amazon.in",
-          "price": 4670,
+          "price": 32900,
           "shipping": 0,
-          "cashback": 150,
-          "couponCode": "AMZDEAL",
-          "couponText": "Save 5%",
+          "cashback": 2500,
+          "couponCode": "BOSE2500",
+          "couponText": "Bank offer",
           "deliveryDays": 1,
           "deliveryEta": "Tomorrow",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Fast delivery",
-          "url": "https://www.amazon.in"
+          "perk": "Free carry case",
+          "url": "https://www.amazon.in/s?k=QuietComfort%20Ultra"
+        },
+        {
+          "storeId": "croma",
+          "storeName": "Croma",
+          "price": 33900,
+          "shipping": 0,
+          "cashback": 1000,
+          "couponCode": "CROMAOFF",
+          "couponText": "Standard discount",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Priority service",
+          "url": "https://www.croma.com/searchB?q=QuietComfort%20Ultra%3Arelevance&text=QuietComfort%20Ultra"
         },
         {
           "storeId": "flipkart",
           "storeName": "Flipkart",
-          "price": 4900,
+          "price": 34500,
           "shipping": 0,
-          "cashback": 0,
-          "couponCode": "FKOFFER",
-          "couponText": "Bank discount",
+          "cashback": 500,
+          "couponCode": "SAVE500",
+          "couponText": "Checkout offer",
           "deliveryDays": 2,
           "deliveryEta": "2 days",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Genuine product",
-          "url": "https://www.flipkart.com"
+          "perk": "Secure packaging",
+          "url": "https://www.flipkart.com/search?q=QuietComfort%20Ultra"
         },
         {
           "storeId": "jiomart",
           "storeName": "JioMart",
-          "price": 5200,
-          "shipping": 40,
-          "cashback": 200,
-          "couponCode": "JIOMART5",
-          "couponText": "Extra 5% cashback",
+          "price": 35000,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "N/A",
+          "couponText": "Direct discount",
           "deliveryDays": 3,
           "deliveryEta": "3 days",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Reliable seller",
-          "url": "https://www.jiomart.com"
+          "perk": "Cashback points",
+          "url": "https://www.jiomart.com/search/QuietComfort%20Ultra"
         },
         {
-          "storeId": "jiomart",
+          "storeId": "ajio",
           "storeName": "Ajio",
-          "price": 5495,
+          "price": 35900,
           "shipping": 0,
-          "cashback": 0,
-          "couponCode": "AJIOGIFT",
-          "couponText": "Flat 200 off",
-          "deliveryDays": 4,
-          "deliveryEta": "4 days",
+          "cashback": 1000,
+          "couponCode": "AJIOLUXE",
+          "couponText": "Luxury discount",
+          "deliveryDays": 3,
+          "deliveryEta": "3 days",
           "sellerRating": 4.7,
           "warrantyMonths": 12,
           "inStock": true,
-          "perk": "Easy exchange",
-          "url": "https://www.jiomart.com"
+          "perk": "Premium handling",
+          "url": "https://www.ajio.com/search/?text=QuietComfort%20Ultra"
         }
       ],
       "votes": {
-        "worthIt": 43,
+        "worthIt": 53,
         "waitForDrop": 6
+      },
+      "notes": [],
+      "isDynamicSearch": true
+    },
+    {
+      "id": "search-tune-770nc-1796301069540-2",
+      "name": "Tune 770NC",
+      "brand": "JBL",
+      "category": "Electronics",
+      "tagline": "Pure bass, zero noise",
+      "keywords": [
+        "bluetooth",
+        "headphones"
+      ],
+      "image": "/api/product-image?name=Tune+770NC&brand=JBL&category=Electronics",
+      "rating": 4.4,
+      "reviewCount": 790,
+      "msrp": 8999,
+      "history30d": [
+        8999,
+        8629,
+        8259,
+        7889,
+        7519,
+        7150,
+        6780,
+        6410,
+        6040,
+        5299
+      ],
+      "specs": [
+        {
+          "label": "Battery",
+          "value": "70 Hours"
+        },
+        {
+          "label": "Drivers",
+          "value": "40mm"
+        },
+        {
+          "label": "Multipoint",
+          "value": "Supported"
+        },
+        {
+          "label": "Voice",
+          "value": "Voice Assistant"
+        }
+      ],
+      "offers": [
+        {
+          "storeId": "amazon",
+          "storeName": "Amazon.in",
+          "price": 5499,
+          "shipping": 0,
+          "cashback": 300,
+          "couponCode": "JBL300",
+          "couponText": "Limited offer",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Prime delivery",
+          "url": "https://www.amazon.in/s?k=Tune%20770NC"
+        },
+        {
+          "storeId": "flipkart",
+          "storeName": "Flipkart",
+          "price": 5299,
+          "shipping": 0,
+          "cashback": 500,
+          "couponCode": "BANK500",
+          "couponText": "Bank discount",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Exchange offer",
+          "url": "https://www.flipkart.com/search?q=Tune%20770NC"
+        },
+        {
+          "storeId": "croma",
+          "storeName": "Croma",
+          "price": 5999,
+          "shipping": 0,
+          "cashback": 200,
+          "couponCode": "CROMAJBL",
+          "couponText": "Store deal",
+          "deliveryDays": 0,
+          "deliveryEta": "Today",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Local pickup",
+          "url": "https://www.croma.com/searchB?q=Tune%20770NC%3Arelevance&text=Tune%20770NC"
+        },
+        {
+          "storeId": "jiomart",
+          "storeName": "JioMart",
+          "price": 6499,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "N/A",
+          "couponText": "Base price",
+          "deliveryDays": 2,
+          "deliveryEta": "2 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Rewards",
+          "url": "https://www.jiomart.com/search/Tune%20770NC"
+        },
+        {
+          "storeId": "myntra",
+          "storeName": "Myntra",
+          "price": 5799,
+          "shipping": 0,
+          "cashback": 200,
+          "couponCode": "MYNJBL",
+          "couponText": "Fashion discount",
+          "deliveryDays": 2,
+          "deliveryEta": "2 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Secure shipping",
+          "url": "https://www.myntra.com/tune-770nc"
+        }
+      ],
+      "votes": {
+        "worthIt": 64,
+        "waitForDrop": 7
+      },
+      "notes": [],
+      "isDynamicSearch": true
+    },
+    {
+      "id": "search-rockid-500-1796301069540-3",
+      "name": "Rockid 500",
+      "brand": "boAt",
+      "category": "Electronics",
+      "tagline": "Affordable sound for everyone",
+      "keywords": [
+        "bluetooth",
+        "headphones"
+      ],
+      "image": "/api/product-image?name=Rockid+500&brand=boAt&category=Electronics",
+      "rating": 4.1,
+      "reviewCount": 975,
+      "msrp": 2999,
+      "history30d": [
+        2999,
+        2829,
+        2659,
+        2489,
+        2319,
+        2149,
+        1978,
+        1808,
+        1638,
+        1299
+      ],
+      "specs": [
+        {
+          "label": "Battery",
+          "value": "50 Hours"
+        },
+        {
+          "label": "Bass",
+          "value": "Signature Sound"
+        },
+        {
+          "label": "Mic",
+          "value": "Enx Tech"
+        },
+        {
+          "label": "Charge",
+          "value": "ASAP Charge"
+        }
+      ],
+      "offers": [
+        {
+          "storeId": "blinkit",
+          "storeName": "Blinkit",
+          "price": 1499,
+          "shipping": 29,
+          "cashback": 0,
+          "couponCode": "QUICK",
+          "couponText": "Express delivery",
+          "deliveryDays": 0,
+          "deliveryEta": "10 mins",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Instant Delivery",
+          "url": "https://blinkit.com/s/?q=Rockid%20500"
+        },
+        {
+          "storeId": "instamart",
+          "storeName": "Instamart",
+          "price": 1599,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "NOW",
+          "couponText": "Flash sale",
+          "deliveryDays": 0,
+          "deliveryEta": "15 mins",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "No hidden costs",
+          "url": "https://www.swiggy.com/instamart/search?custom_back=true&query=Rockid%20500"
+        },
+        {
+          "storeId": "amazon",
+          "storeName": "Amazon.in",
+          "price": 1299,
+          "shipping": 0,
+          "cashback": 100,
+          "couponCode": "BOAT100",
+          "couponText": "Coupon applied",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Prime delivery",
+          "url": "https://www.amazon.in/s?k=Rockid%20500"
+        },
+        {
+          "storeId": "flipkart",
+          "storeName": "Flipkart",
+          "price": 1399,
+          "shipping": 0,
+          "cashback": 50,
+          "couponCode": "SALE50",
+          "couponText": "Save 50",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Easy return",
+          "url": "https://www.flipkart.com/search?q=Rockid%20500"
+        },
+        {
+          "storeId": "zepto",
+          "storeName": "Zepto",
+          "price": 1499,
+          "shipping": 30,
+          "cashback": 0,
+          "couponCode": "FAST",
+          "couponText": "Quick arrival",
+          "deliveryDays": 0,
+          "deliveryEta": "12 mins",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Fresh stock",
+          "url": "https://www.zeptonow.com/search?query=Rockid%20500"
+        }
+      ],
+      "votes": {
+        "worthIt": 75,
+        "waitForDrop": 8
+      },
+      "notes": [],
+      "isDynamicSearch": true
+    },
+    {
+      "id": "search-studio3-wireless-1796301069540-4",
+      "name": "Studio3 Wireless",
+      "brand": "Beats",
+      "category": "Electronics",
+      "tagline": "Premium design, legendary sound",
+      "keywords": [
+        "bluetooth",
+        "headphones"
+      ],
+      "image": "/api/product-image?name=Studio3+Wireless&brand=Beats&category=Electronics",
+      "rating": 4.6,
+      "reviewCount": 1160,
+      "msrp": 34900,
+      "history30d": [
+        34900,
+        34260,
+        33620,
+        32980,
+        32340,
+        31701,
+        31061,
+        30421,
+        29781,
+        28500
+      ],
+      "specs": [
+        {
+          "label": "Chip",
+          "value": "Apple W1"
+        },
+        {
+          "label": "Battery",
+          "value": "22 Hours"
+        },
+        {
+          "label": "Comfort",
+          "value": "Over-ear"
+        },
+        {
+          "label": "ANC",
+          "value": "Pure ANC"
+        }
+      ],
+      "offers": [
+        {
+          "storeId": "amazon",
+          "storeName": "Amazon.in",
+          "price": 28500,
+          "shipping": 0,
+          "cashback": 1000,
+          "couponCode": "APPLE1K",
+          "couponText": "Bank discount",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Warranty support",
+          "url": "https://www.amazon.in/s?k=Studio3%20Wireless"
+        },
+        {
+          "storeId": "flipkart",
+          "storeName": "Flipkart",
+          "price": 29500,
+          "shipping": 0,
+          "cashback": 500,
+          "couponCode": "BEATS500",
+          "couponText": "Credit card deal",
+          "deliveryDays": 2,
+          "deliveryEta": "2 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Exchange offer",
+          "url": "https://www.flipkart.com/search?q=Studio3%20Wireless"
+        },
+        {
+          "storeId": "croma",
+          "storeName": "Croma",
+          "price": 31000,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "N/A",
+          "couponText": "List price",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Certified store",
+          "url": "https://www.croma.com/searchB?q=Studio3%20Wireless%3Arelevance&text=Studio3%20Wireless"
+        },
+        {
+          "storeId": "jiomart",
+          "storeName": "JioMart",
+          "price": 32000,
+          "shipping": 0,
+          "cashback": 500,
+          "couponCode": "JIOBEATS",
+          "couponText": "Loyalty",
+          "deliveryDays": 3,
+          "deliveryEta": "3 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Easy payment",
+          "url": "https://www.jiomart.com/search/Studio3%20Wireless"
+        },
+        {
+          "storeId": "myntra",
+          "storeName": "Myntra",
+          "price": 33000,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "PREMIUM",
+          "couponText": "None",
+          "deliveryDays": 2,
+          "deliveryEta": "2 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Gift wrapping",
+          "url": "https://www.myntra.com/studio3-wireless"
+        }
+      ],
+      "votes": {
+        "worthIt": 86,
+        "waitForDrop": 9
+      },
+      "notes": [],
+      "isDynamicSearch": true
+    },
+    {
+      "id": "search-soundcore-q30-1796301069540-5",
+      "name": "Soundcore Q30",
+      "brand": "Anker",
+      "category": "Electronics",
+      "tagline": "Hybrid ANC at a great price",
+      "keywords": [
+        "bluetooth",
+        "headphones"
+      ],
+      "image": "/api/product-image?name=Soundcore+Q30&brand=Anker&category=Electronics",
+      "rating": 4.5,
+      "reviewCount": 1345,
+      "msrp": 7999,
+      "history30d": [
+        7999,
+        7799,
+        7599,
+        7400,
+        7200,
+        7000,
+        6800,
+        6600,
+        6401,
+        5999
+      ],
+      "specs": [
+        {
+          "label": "Battery",
+          "value": "40 Hours"
+        },
+        {
+          "label": "Drivers",
+          "value": "40mm"
+        },
+        {
+          "label": "Modes",
+          "value": "3 ANC modes"
+        },
+        {
+          "label": "App",
+          "value": "Soundcore App"
+        }
+      ],
+      "offers": [
+        {
+          "storeId": "amazon",
+          "storeName": "Amazon.in",
+          "price": 5999,
+          "shipping": 0,
+          "cashback": 400,
+          "couponCode": "ANKER400",
+          "couponText": "Bank offer",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Prime delivery",
+          "url": "https://www.amazon.in/s?k=Soundcore%20Q30"
+        },
+        {
+          "storeId": "flipkart",
+          "storeName": "Flipkart",
+          "price": 6299,
+          "shipping": 0,
+          "cashback": 200,
+          "couponCode": "SAVE200",
+          "couponText": "Flash deal",
+          "deliveryDays": 2,
+          "deliveryEta": "2 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Replacement promise",
+          "url": "https://www.flipkart.com/search?q=Soundcore%20Q30"
+        },
+        {
+          "storeId": "croma",
+          "storeName": "Croma",
+          "price": 6999,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "N/A",
+          "couponText": "Store deal",
+          "deliveryDays": 1,
+          "deliveryEta": "Tomorrow",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Quality assurance",
+          "url": "https://www.croma.com/searchB?q=Soundcore%20Q30%3Arelevance&text=Soundcore%20Q30"
+        },
+        {
+          "storeId": "jiomart",
+          "storeName": "JioMart",
+          "price": 7299,
+          "shipping": 0,
+          "cashback": 100,
+          "couponCode": "JIO100",
+          "couponText": "Welcome",
+          "deliveryDays": 3,
+          "deliveryEta": "3 days",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Easy returns",
+          "url": "https://www.jiomart.com/search/Soundcore%20Q30"
+        },
+        {
+          "storeId": "bigbasket",
+          "storeName": "BigBasket",
+          "price": 7500,
+          "shipping": 0,
+          "cashback": 0,
+          "couponCode": "BBNEW",
+          "couponText": "New member",
+          "deliveryDays": 0,
+          "deliveryEta": "Today",
+          "sellerRating": 4.7,
+          "warrantyMonths": 12,
+          "inStock": true,
+          "perk": "Fast delivery",
+          "url": "https://www.bigbasket.com/ps/?q=Soundcore%20Q30"
+        }
+      ],
+      "votes": {
+        "worthIt": 97,
+        "waitForDrop": 10
       },
       "notes": [],
       "isDynamicSearch": true
@@ -248,6 +814,7 @@
         "5g",
         "ios"
       ],
+      "image": "/api/product-image?name=Apple+iPhone+15+128GB&brand=Apple&category=Electronics",
       "rating": 4.8,
       "reviewCount": 12450,
       "msrp": 79900,
@@ -394,6 +961,7 @@
         "audio",
         "budget"
       ],
+      "image": "/api/product-image?name=boAt+Nirvana+Ion+ANC+Earbuds&brand=boAt&category=Electronics",
       "rating": 4.5,
       "reviewCount": 8320,
       "msrp": 4990,
@@ -530,6 +1098,7 @@
         "college",
         "apple"
       ],
+      "image": "/api/product-image?name=Apple+MacBook+Air+13+M2&brand=Apple&category=Electronics",
       "rating": 4.9,
       "reviewCount": 3890,
       "msrp": 99900,
@@ -651,6 +1220,7 @@
         "women",
         "fashion"
       ],
+      "image": "/api/product-image?name=Nike+Revolution+7+Running+Shoes&brand=Nike&category=Fashion",
       "rating": 4.6,
       "reviewCount": 4120,
       "msrp": 3695,
@@ -772,6 +1342,7 @@
         "fashion",
         "puma"
       ],
+      "image": "/api/product-image?name=Puma+Essentials+Fleece+Hoodie&brand=Puma&category=Fashion",
       "rating": 4.6,
       "reviewCount": 2890,
       "msrp": 3499,
@@ -891,6 +1462,7 @@
         "travel",
         "wildcraft"
       ],
+      "image": "/api/product-image?name=Wildcraft+44L+Laptop+Backpack&brand=Wildcraft&category=Study+%26+Gear",
       "rating": 4.7,
       "reviewCount": 5340,
       "msrp": 2899,
@@ -1010,6 +1582,7 @@
         "philips",
         "home"
       ],
+      "image": "/api/product-image?name=Philips+Digital+Air+Fryer+4.1L&brand=Philips&category=Home+%26+Kitchen",
       "rating": 4.7,
       "reviewCount": 6810,
       "msrp": 9995,
@@ -1129,6 +1702,7 @@
         "face",
         "minimalist"
       ],
+      "image": "/api/product-image?name=Minimalist+SPF+50+Sunscreen&brand=Minimalist&category=Beauty+%26+Care",
       "rating": 4.6,
       "reviewCount": 15200,
       "msrp": 399,
@@ -1248,6 +1822,7 @@
         "philips",
         "men"
       ],
+      "image": "/api/product-image?name=Philips+Series+3000+Beard+Trimmer&brand=Philips&category=Beauty+%26+Care",
       "rating": 4.5,
       "reviewCount": 19400,
       "msrp": 1495,
@@ -2030,6 +2605,7 @@
         "grocery",
         "breakfast"
       ],
+      "image": "/api/product-image?name=Amul+Pasteurised+Butter+500g&brand=Amul&category=Groceries",
       "rating": 4.9,
       "reviewCount": 4820,
       "msrp": 295,
@@ -2180,6 +2756,7 @@
         "food",
         "hostel"
       ],
+      "image": "/api/product-image?name=Maggi+2-Minute+Masala+Noodles+12+Pack&brand=Nestle+Maggi&category=Groceries",
       "rating": 4.9,
       "reviewCount": 9240,
       "msrp": 180,
@@ -2284,206 +2861,6 @@
         "waitForDrop": 12
       },
       "notes": []
-    },
-    {
-      "id": "search-playstation-5-slim-console-1795105843639-0",
-      "name": "PlayStation 5 Slim Console",
-      "brand": "Sony",
-      "category": "Electronics",
-      "tagline": "The ultimate gaming console with 1TB SSD",
-      "keywords": [
-        "playstation",
-        "5"
-      ],
-      "rating": 4.8,
-      "reviewCount": 310,
-      "msrp": 54990,
-      "history30d": [
-        54990,
-        54490,
-        53989,
-        53489,
-        52988,
-        52488,
-        51988,
-        51487,
-        50987,
-        49990
-      ],
-      "specs": [
-        {
-          "label": "Storage",
-          "value": "1TB SSD"
-        },
-        {
-          "label": "Resolution",
-          "value": "4K at 120fps"
-        },
-        {
-          "label": "Design",
-          "value": "Slim Form Factor"
-        },
-        {
-          "label": "Controller",
-          "value": "DualSense Wireless"
-        }
-      ],
-      "offers": [
-        {
-          "storeId": "amazon",
-          "storeName": "Amazon.in",
-          "price": 49990,
-          "shipping": 0,
-          "cashback": 2000,
-          "couponCode": "AMZPAY5",
-          "couponText": "Flat 5% off via Amazon Pay ICICI",
-          "deliveryDays": 1,
-          "deliveryEta": "Tomorrow",
-          "sellerRating": 4.7,
-          "warrantyMonths": 12,
-          "inStock": true,
-          "perk": "Prime delivery",
-          "url": "https://www.amazon.in"
-        },
-        {
-          "storeId": "croma",
-          "storeName": "Croma",
-          "price": 50990,
-          "shipping": 0,
-          "cashback": 1500,
-          "couponCode": "HDFC1500",
-          "couponText": "Extra 1500 off on HDFC cards",
-          "deliveryDays": 1,
-          "deliveryEta": "Same day",
-          "sellerRating": 4.7,
-          "warrantyMonths": 12,
-          "inStock": true,
-          "perk": "Extended Warranty Available",
-          "url": "https://www.croma.com"
-        },
-        {
-          "storeId": "flipkart",
-          "storeName": "Flipkart",
-          "price": 49990,
-          "shipping": 0,
-          "cashback": 1000,
-          "couponCode": "AXIS10",
-          "couponText": "10% off with Axis Bank",
-          "deliveryDays": 2,
-          "deliveryEta": "2 days",
-          "sellerRating": 4.7,
-          "warrantyMonths": 12,
-          "inStock": true,
-          "perk": "No Cost EMI",
-          "url": "https://www.flipkart.com"
-        }
-      ],
-      "votes": {
-        "worthIt": 34,
-        "waitForDrop": 5
-      },
-      "notes": [],
-      "isDynamicSearch": true
-    },
-    {
-      "id": "search-playstation-5-digital-editio-1795105843639-1",
-      "name": "PlayStation 5 Digital Edition Slim",
-      "brand": "Sony",
-      "category": "Electronics",
-      "tagline": "Purely digital gaming performance",
-      "keywords": [
-        "playstation",
-        "5"
-      ],
-      "rating": 4.7,
-      "reviewCount": 455,
-      "msrp": 44990,
-      "history30d": [
-        44990,
-        44790,
-        44590,
-        44391,
-        44191,
-        43991,
-        43791,
-        43591,
-        43392,
-        42990
-      ],
-      "specs": [
-        {
-          "label": "Storage",
-          "value": "1TB SSD"
-        },
-        {
-          "label": "Disc Drive",
-          "value": "None (Digital Only)"
-        },
-        {
-          "label": "Refresh Rate",
-          "value": "Up to 120Hz"
-        },
-        {
-          "label": "Connectivity",
-          "value": "Wi-Fi 6 + Bluetooth 5.1"
-        }
-      ],
-      "offers": [
-        {
-          "storeId": "jiomart",
-          "storeName": "JioMart",
-          "price": 42990,
-          "shipping": 0,
-          "cashback": 500,
-          "couponCode": "JIOPAY",
-          "couponText": "Flat 500 off on UPI",
-          "deliveryDays": 2,
-          "deliveryEta": "2 days",
-          "sellerRating": 4.7,
-          "warrantyMonths": 12,
-          "inStock": true,
-          "perk": "JioMart Reward Points",
-          "url": "https://www.jiomart.com"
-        },
-        {
-          "storeId": "amazon",
-          "storeName": "Amazon.in",
-          "price": 43490,
-          "shipping": 0,
-          "cashback": 1000,
-          "couponCode": "AMZPAY5",
-          "couponText": "5% off ICICI cards",
-          "deliveryDays": 1,
-          "deliveryEta": "Tomorrow",
-          "sellerRating": 4.7,
-          "warrantyMonths": 12,
-          "inStock": true,
-          "perk": "Standard Manufacturer Warranty",
-          "url": "https://www.amazon.in"
-        },
-        {
-          "storeId": "croma",
-          "storeName": "Croma",
-          "price": 43990,
-          "shipping": 0,
-          "cashback": 1200,
-          "couponCode": "HDFC1500",
-          "couponText": "Save 1200 with HDFC",
-          "deliveryDays": 1,
-          "deliveryEta": "Same day",
-          "sellerRating": 4.7,
-          "warrantyMonths": 12,
-          "inStock": true,
-          "perk": "Fast delivery in Pune",
-          "url": "https://www.croma.com"
-        }
-      ],
-      "votes": {
-        "worthIt": 43,
-        "waitForDrop": 6
-      },
-      "notes": [],
-      "isDynamicSearch": true
     }
   ],
   "polls": [

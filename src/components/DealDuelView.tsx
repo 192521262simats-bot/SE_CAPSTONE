@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, MessageSquareShare, ShoppingBag, Trophy } from 'lucide-react';
+import { ArrowRight, CheckCircle2, MessageSquareShare, Trophy } from 'lucide-react';
 import type { CityLocation, CurrencyCode, Product, ShoppingPriority } from '../types/shop';
 import {
   formatPrice,
@@ -10,6 +10,7 @@ import {
   getSavingsPercent,
   getWorthItPercent,
 } from '../utils/pricing';
+import { getProductImageSrc } from '../utils/productImage';
 
 interface DealDuelViewProps {
   products: Product[];
@@ -168,19 +169,18 @@ export function DealDuelView({
                 </select>
 
                 <div className="aspect-[4/3] rounded-lg overflow-hidden bg-slate-100">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-blue-50 text-slate-700 p-4 text-center">
-                      <ShoppingBag className="w-8 h-8 text-blue-600" />
-                      <div className="text-sm font-semibold">{item.name}</div>
-                    </div>
-                  )}
+                  <img
+                    src={getProductImageSrc(item)}
+                    alt={item.name}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      const fallback = getProductImageSrc(item, true);
+                      if (e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
 
                 <div className="flex items-baseline justify-between gap-3">

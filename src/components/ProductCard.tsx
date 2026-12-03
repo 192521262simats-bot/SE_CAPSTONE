@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   BellRing,
@@ -8,7 +8,6 @@ import {
   Copy,
   ExternalLink,
   Scale,
-  ShoppingBag,
   Tag,
   ThumbsUp,
 } from 'lucide-react';
@@ -23,6 +22,7 @@ import {
   getSortedOffers,
   getWorthItPercent,
 } from '../utils/pricing';
+import { getProductImageSrc } from '../utils/productImage';
 
 interface ProductCardProps {
   product: Product;
@@ -52,8 +52,14 @@ export function ProductCard({
   onQuickVote,
 }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [showAllStores, setShowAllStores] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    setImgFailed(false);
+    setImgLoaded(false);
+  }, [product.image, product.id]);
 
   const sortedOffers = getSortedOffers(product, priority, location);
   const bestOffer = getBestOffer(product, priority, location);
@@ -63,7 +69,8 @@ export function ProductCard({
   const priceStatus = getPriceStatus(product);
   const worthItPct = getWorthItPercent(product);
   const inStockCount = sortedOffers.filter((o) => o.inStock).length;
-  const visibleOffers = showAllStores ? sortedOffers : sortedOffers.slice(0, 3);
+  const visibleOffers = showAllStores ? sortedOffers : sortedOffers.slice(0, 4);
+  const resolvedImageSrc = getProductImageSrc(product, imgFailed);
 
   function handleCopyCoupon(code: string) {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -73,33 +80,38 @@ export function ProductCard({
 
   return (
     <article className="group bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:shadow-md">
-      {/* 4:3 Studio Image or Clean Product Visual Fallback */}
+      {/* 4:3 Real Product Photograph */}
       <button
         type="button"
         onClick={() => onOpenDetail(product)}
-        className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+        className={`relative aspect-[4/3] w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer ${
+          resolvedImageSrc.startsWith('/api/product-image')
+            ? 'bg-white border-b border-slate-100 p-2'
+            : 'bg-slate-100'
+        }`}
       >
-        {product.image && !imgFailed ? (
-          <img
-            src={product.image}
-            alt={`${product.name} product preview`}
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        {!imgLoaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-slate-100 via-slate-200/70 to-slate-100 animate-pulse"
           />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50 text-slate-700 p-6">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-center text-blue-600">
-              <ShoppingBag className="w-6 h-6" />
-            </div>
-            <div className="text-center space-y-0.5">
-              <div className="text-xs font-medium text-slate-500">{product.brand}</div>
-              <div className="text-sm font-semibold text-slate-900 line-clamp-2">
-                {product.name}
-              </div>
-            </div>
-          </div>
         )}
+        <img
+          src={resolvedImageSrc}
+          alt={`${product.name} product preview`}
+          referrerPolicy="no-referrer"
+          onLoad={() => setImgLoaded(true)}
+          onError={() => {
+            if (!imgFailed) {
+              setImgFailed(true);
+            } else {
+              setImgLoaded(true);
+            }
+          }}
+          className={`w-full h-full transition-all duration-300 group-hover:scale-[1.02] ${
+            resolvedImageSrc.startsWith('/api/product-image') ? 'object-contain' : 'object-cover'
+          } ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+        />
       </button>
 
       {/* Card Body */}
@@ -237,7 +249,7 @@ export function ProductCard({
               })}
             </div>
 
-            {sortedOffers.length > 3 && (
+            {sortedOffers.length > 4 && (
               <button
                 type="button"
                 onClick={() => setShowAllStores((v) => !v)}
@@ -250,7 +262,7 @@ export function ProductCard({
                   </>
                 ) : (
                   <>
-                    <span>Show all {sortedOffers.length} platforms</span>
+                    <span>Compare all {sortedOffers.length} Indian platforms</span>
                     <ChevronDown className="w-3.5 h-3.5" />
                   </>
                 )}

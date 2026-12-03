@@ -9,7 +9,6 @@ import {
   Loader2,
   MessageSquarePlus,
   Scale,
-  ShoppingBag,
   ThumbsDown,
   ThumbsUp,
   X,
@@ -30,6 +29,7 @@ import {
   getWorthItPercent,
 } from '../utils/pricing';
 import { PriceSparkline } from './PriceSparkline';
+import { getProductImageSrc } from '../utils/productImage';
 
 interface ProductDetailModalProps {
   product: Product;
@@ -71,6 +71,13 @@ export function ProductDetailModal({
   );
   const [targetSavedFeedback, setTargetSavedFeedback] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+    setImgLoaded(false);
+  }, [product.id, product.image]);
 
   const [verdictLoading, setVerdictLoading] = useState(false);
   const [verdictError, setVerdictError] = useState<string | null>(null);
@@ -204,22 +211,37 @@ export function ProductDetailModal({
         <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="aspect-[4/3] bg-slate-100 rounded-xl overflow-hidden">
-              {product.image ? (
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+            <div
+              className={`relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 ${
+                getProductImageSrc(product, imgFailed).startsWith('/api/product-image')
+                  ? 'bg-white p-3'
+                  : 'bg-slate-100'
+              }`}
+            >
+              {!imgLoaded && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-br from-slate-100 via-slate-200/70 to-slate-100 animate-pulse"
                 />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-100 to-blue-50 p-6 text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-blue-600">
-                    <ShoppingBag className="w-7 h-7" />
-                  </div>
-                  <div className="font-semibold text-slate-900">{product.name}</div>
-                </div>
               )}
+              <img
+                src={getProductImageSrc(product, imgFailed)}
+                alt={product.name}
+                referrerPolicy="no-referrer"
+                onLoad={() => setImgLoaded(true)}
+                onError={() => {
+                  if (!imgFailed) {
+                    setImgFailed(true);
+                  } else {
+                    setImgLoaded(true);
+                  }
+                }}
+                className={`w-full h-full transition-opacity duration-300 ${
+                  getProductImageSrc(product, imgFailed).startsWith('/api/product-image')
+                    ? 'object-contain'
+                    : 'object-cover'
+                } ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              />
             </div>
 
             <PriceSparkline history={product.history30d} currency={currency} />

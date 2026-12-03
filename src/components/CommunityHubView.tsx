@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Award, MessageSquare, Plus, ShoppingBag, ThumbsUp, Users } from 'lucide-react';
+import { Award, MessageSquare, Plus, ThumbsUp, Users } from 'lucide-react';
 import type { CityLocation, CommunityPoll, CurrencyCode, Product, SaverProfile } from '../types/shop';
 import { formatPrice, getBestNetPriceInr } from '../utils/pricing';
+import { getProductImageSrc } from '../utils/productImage';
 
 interface CommunityHubViewProps {
   products: Product[];
@@ -209,18 +210,18 @@ export function CommunityHubView({
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            {prod.image ? (
-                              <img
-                                src={prod.image}
-                                alt={prod.name}
-                                referrerPolicy="no-referrer"
-                                className="w-12 h-12 rounded-lg object-cover bg-slate-200 shrink-0"
-                              />
-                            ) : (
-                              <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-blue-600 shrink-0">
-                                <ShoppingBag className="w-5 h-5" />
-                              </div>
-                            )}
+                            <img
+                              src={getProductImageSrc(prod)}
+                              alt={prod.name}
+                              referrerPolicy="no-referrer"
+                              onError={(e) => {
+                                const fallback = getProductImageSrc(prod, true);
+                                if (e.currentTarget.src !== fallback) {
+                                  e.currentTarget.src = fallback;
+                                }
+                              }}
+                              className="w-12 h-12 rounded-lg object-cover bg-slate-200 shrink-0"
+                            />
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-semibold text-slate-900 truncate">
                                 {prod.name}

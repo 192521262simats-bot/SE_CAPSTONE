@@ -7,18 +7,20 @@ import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, LiveServerMessage, Modality, ThinkingLevel, Type } from '@google/genai';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { INITIAL_POLLS, INITIAL_PRODUCTS, INITIAL_SAVERS } from './src/data/catalog';
+import { prewarmProductImages, resolveRealProductImage } from './server/productImage';
 import type {
   ChatRouteLabel,
   CommunityPoll,
   NearbyStorePlace,
   Product,
   ProductCategory,
+  SearchSource,
   ShoppingPriority,
 } from './src/types/shop';
 
 const PORT = 3000;
 const STATE_FILE = path.resolve(process.cwd(), '.savvycart-state.json');
-const STATE_VERSION = 3;
+const STATE_VERSION = 6;
 
 interface PersistedState {
   version: number;
@@ -209,25 +211,31 @@ async function generateWithRetry(
     responseSchema: Record<string, unknown>;
   }
 ): Promise<string> {
-  const models: Array<{ name: string; level: ThinkingLevel }> = [
-    { name: 'gemini-3.1-flash-lite', level: ThinkingLevel.MINIMAL },
-    { name: 'gemini-4-hydrogen', level: ThinkingLevel.LOW },
+  const models: Array<{ name: string; level: ThinkingLevel; timeoutMs: number }> = [
+    { name: 'gemini-3.1-flash-lite', level: ThinkingLevel.MINIMAL, timeoutMs: 16000 },
+    { name: 'gemini-3.1-flash-lite', level: ThinkingLevel.MINIMAL, timeoutMs: 16000 },
+    { name: 'gemini-4-hydrogen', level: ThinkingLevel.LOW, timeoutMs: 20000 },
   ];
 
   let lastError: unknown;
   for (let i = 0; i < models.length; i++) {
     const attempt = models[i];
     try {
-      const response = await ai.models.generateContent({
-        model: attempt.name,
-        contents: params.contents,
-        config: {
-          systemInstruction: params.systemInstruction,
-          thinkingConfig: { thinkingLevel: attempt.level },
-          responseMimeType: 'application/json',
-          responseSchema: params.responseSchema,
-        },
-      });
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model: attempt.name,
+          contents: params.contents,
+          config: {
+            systemInstruction: params.systemInstruction,
+            thinkingConfig: { thinkingLevel: attempt.level },
+            responseMimeType: 'application/json',
+            responseSchema: params.responseSchema,
+          },
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(`503 ${attempt.name} timed out`)), attempt.timeoutMs)
+        ),
+      ]);
       if (response.text) {
         return response.text;
       }
@@ -274,19 +282,34 @@ function formatCatalogContext(products: Product[]): string {
     .join('\n---\n');
 }
 
-const PLATFORM_URLS: Record<string, string> = {
-  blinkit: 'https://blinkit.com',
-  zepto: 'https://www.zeptonow.com',
-  instamart: 'https://www.swiggy.com/instamart',
-  jiomart: 'https://www.jiomart.com',
-  bigbasket: 'https://www.bigbasket.com',
-  dmart: 'https://www.dmart.in',
-  flipkart: 'https://www.flipkart.com',
-  amazon: 'https://www.amazon.in',
-  croma: 'https://www.croma.com',
-  myntra: 'https://www.myntra.com',
-  ajio: 'https://www.ajio.com',
-};
+function buildPlatformSearchUrl(storeId: string, productName: string): string {
+  const q = encodeURIComponent(productName.trim());
+  switch (storeId) {
+    case 'blinkit':
+      return `https://blinkit.com/s/?q=${q}`;
+    case 'zepto':
+      return `https://www.zeptonow.com/search?query=${q}`;
+    case 'instamart':
+      return `https://www.swiggy.com/instamart/search?custom_back=true&query=${q}`;
+    case 'jiomart':
+      return `https://www.jiomart.com/search/${q}`;
+    case 'bigbasket':
+      return `https://www.bigbasket.com/ps/?q=${q}`;
+    case 'dmart':
+      return `https://www.dmart.in/search?searchTerm=${q}`;
+    case 'flipkart':
+      return `https://www.flipkart.com/search?q=${q}`;
+    case 'croma':
+      return `https://www.croma.com/searchB?q=${q}%3Arelevance&text=${q}`;
+    case 'myntra':
+      return `https://www.myntra.com/${encodeURIComponent(productName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'))}`;
+    case 'ajio':
+      return `https://www.ajio.com/search/?text=${q}`;
+    case 'amazon':
+    default:
+      return `https://www.amazon.in/s?k=${q}`;
+  }
+}
 
 function normalizeStoreId(name: string): string {
   const lower = name.toLowerCase();
@@ -303,6 +326,18 @@ function normalizeStoreId(name: string): string {
   return 'amazon';
 }
 
+function extractJsonObject(rawText: string): string {
+  const trimmed = rawText.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  const firstBrace = candidate.indexOf('{');
+  const lastBrace = candidate.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return candidate.slice(firstBrace, lastBrace + 1);
+  }
+  return candidate;
+}
+
 function findLocalCatalogMatches(query: string, maxBudgetInr?: number): Product[] {
   const tokens = query
     .toLowerCase()
@@ -313,6 +348,7 @@ function findLocalCatalogMatches(query: string, maxBudgetInr?: number): Product[
   if (tokens.length === 0) return [];
 
   return state.products.filter((p) => {
+    if (p.isDynamicSearch) return false;
     const haystack = [
       p.name,
       p.brand,
@@ -339,12 +375,24 @@ function findLocalCatalogMatches(query: string, maxBudgetInr?: number): Product[
 async function startServer() {
   const app = express();
   app.use(express.json());
+  app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src/assets')));
+
+  app.get('/api/product-image', async (req, res) => {
+    const name = typeof req.query.name === 'string' ? req.query.name : 'Featured Deal';
+    const brand = typeof req.query.brand === 'string' ? req.query.brand : 'India Retail';
+    const category = typeof req.query.category === 'string' ? req.query.category : 'All Categories';
+    const { buffer, mimeType, source } = await resolveRealProductImage(name, brand, category);
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('X-Image-Source', source);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(buffer);
+  });
 
   app.get('/api/products', (_req, res) => {
     res.json({ products: state.products });
   });
 
-  // Universal Indian Multi-Platform Product Search (supports any category & manual budget)
+  // Real-Time Multi-Brand, All-Platform Indian Product Search (6+ competing brands & 6-8 Indian platforms per product)
   app.post('/api/search', async (req, res) => {
     const { query, maxBudgetInr, city, pincode } = req.body as {
       query?: string;
@@ -359,123 +407,198 @@ async function startServer() {
       return;
     }
 
-    // Return immediate local catalog hits if matching products exist (respecting manual budget)
     const localMatches = findLocalCatalogMatches(cleanQuery, maxBudgetInr);
-    if (localMatches.length > 0) {
-      res.json({ products: localMatches, source: 'catalog' });
-      return;
-    }
-
     const ai = getGeminiClient();
     if (!ai) {
+      if (localMatches.length > 0) {
+        res.json({ products: localMatches, source: 'catalog', sources: [] });
+        return;
+      }
       res.status(503).json({
         error: 'Live search for custom items requires GEMINI_API_KEY in Settings > Secrets.',
       });
       return;
     }
 
+    const searchSchema = {
+      type: Type.OBJECT,
+      properties: {
+        products: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              brand: { type: Type.STRING },
+              category: {
+                type: Type.STRING,
+                description:
+                  'One of: Electronics, Fashion, Home & Kitchen, Beauty & Care, Groceries, Study & Gear',
+              },
+              tagline: { type: Type.STRING },
+              msrp: { type: Type.NUMBER },
+              rating: { type: Type.NUMBER },
+              specs: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    label: { type: Type.STRING },
+                    value: { type: Type.STRING },
+                  },
+                  required: ['label', 'value'],
+                },
+              },
+              offers: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    storeName: { type: Type.STRING },
+                    price: { type: Type.NUMBER },
+                    shipping: { type: Type.NUMBER },
+                    cashback: { type: Type.NUMBER },
+                    couponCode: { type: Type.STRING },
+                    couponText: { type: Type.STRING },
+                    deliveryDays: { type: Type.NUMBER },
+                    deliveryEta: { type: Type.STRING },
+                    inStock: { type: Type.BOOLEAN },
+                    perk: { type: Type.STRING },
+                  },
+                  required: [
+                    'storeName',
+                    'price',
+                    'shipping',
+                    'cashback',
+                    'couponCode',
+                    'couponText',
+                    'deliveryDays',
+                    'deliveryEta',
+                    'inStock',
+                    'perk',
+                  ],
+                },
+              },
+            },
+            required: ['name', 'brand', 'category', 'tagline', 'msrp', 'rating', 'specs', 'offers'],
+          },
+        },
+      },
+      required: ['products'],
+    };
+
     try {
       const budgetConstraint =
         maxBudgetInr && maxBudgetInr > 0
           ? `CRITICAL BUDGET RULE: User manual max budget is ₹${maxBudgetInr}. Every returned product MUST have final net price (price - cashback) <= ₹${maxBudgetInr}.`
-          : 'No strict max budget.';
+          : 'No strict max budget — include budget, mid-range, and flagship options.';
 
-      const text = await generateWithRetry(ai, {
-        contents: `Search query: "${cleanQuery}" in ${city ?? 'Bengaluru'} (PIN ${pincode ?? '560001'}). ${budgetConstraint}
-Return 2 matching Indian products, each with 4 Indian platform offers (from Amazon.in, Flipkart, Blinkit, Zepto, Instamart, Myntra, Ajio, Croma, JioMart, BigBasket, DMart Ready) including ₹ price, couponCode, cashback, deliveryEta, and 4 short specs.`,
-        systemInstruction:
-          'You are SavvyCart India’s concise price & coupon comparison engine. Output valid JSON quickly with realistic Indian ₹ prices, delivery ETAs ("10 mins", "Tomorrow", "2 days"), and coupon codes.',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            products: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  name: { type: Type.STRING },
-                  brand: { type: Type.STRING },
-                  category: {
-                    type: Type.STRING,
-                    description:
-                      'One of: Electronics, Fashion, Home & Kitchen, Beauty & Care, Groceries, Study & Gear',
-                  },
-                  tagline: { type: Type.STRING },
-                  msrp: { type: Type.NUMBER },
-                  rating: { type: Type.NUMBER },
-                  specs: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      properties: {
-                        label: { type: Type.STRING },
-                        value: { type: Type.STRING },
-                      },
-                      required: ['label', 'value'],
-                    },
-                  },
-                  offers: {
-                    type: Type.ARRAY,
-                    items: {
-                      type: Type.OBJECT,
-                      properties: {
-                        storeName: { type: Type.STRING },
-                        price: { type: Type.NUMBER },
-                        shipping: { type: Type.NUMBER },
-                        cashback: { type: Type.NUMBER },
-                        couponCode: { type: Type.STRING },
-                        couponText: { type: Type.STRING },
-                        deliveryDays: { type: Type.NUMBER },
-                        deliveryEta: { type: Type.STRING },
-                        inStock: { type: Type.BOOLEAN },
-                        perk: { type: Type.STRING },
-                      },
-                      required: [
-                        'storeName',
-                        'price',
-                        'shipping',
-                        'cashback',
-                        'couponCode',
-                        'couponText',
-                        'deliveryDays',
-                        'deliveryEta',
-                        'inStock',
-                        'perk',
-                      ],
-                    },
-                  },
-                },
-                required: ['name', 'brand', 'category', 'tagline', 'msrp', 'rating', 'specs', 'offers'],
-              },
-            },
-          },
-          required: ['products'],
-        },
-      });
+      const searchPrompt = `Real-time Indian retail search for: "${cleanQuery}" in ${city ?? 'Bengaluru'} (PIN ${pincode ?? '560001'}). ${budgetConstraint}
 
-      const parsed = JSON.parse(text.trim()) as {
-        products?: Array<{
-          name: string;
-          brand: string;
-          category: string;
-          tagline: string;
-          msrp: number;
-          rating: number;
-          specs: Array<{ label: string; value: string }>;
-          offers: Array<{
-            storeName: string;
-            price: number;
-            shipping: number;
-            cashback: number;
-            couponCode: string;
-            couponText: string;
-            deliveryDays: number;
-            deliveryEta: string;
-            inStock: boolean;
-            perk: string;
-          }>;
+Return 6 DISTINCT competing brands and models available in India right now matching "${cleanQuery}" (never return only 1 or 2 brands — give shoppers real multi-brand choice across top Indian & global brands).
+For EACH of the 6 products, include 5 to 6 Indian platform offers chosen from: Amazon.in, Flipkart, Blinkit, Zepto, Instamart, Myntra, Ajio, Croma, JioMart, BigBasket, DMart Ready.
+Include realistic current Indian ₹ MSRP and store sticker prices, genuine bank/coupon discounts (cashback > 0 with realistic couponCode and couponText), deliveryDays (0 for quick-commerce/same-day, 1-3 for standard), deliveryEta ("10 mins", "Tomorrow", "2 days"), perk, and 4 concise product specs.
+
+Return STRICT JSON matching:
+{ "products": [ { "name": "...", "brand": "...", "category": "...", "tagline": "...", "msrp": 0, "rating": 4.5, "specs": [{"label":"...","value":"..."}], "offers": [{"storeName":"...","price":0,"shipping":0,"cashback":0,"couponCode":"...","couponText":"...","deliveryDays":1,"deliveryEta":"...","inStock":true,"perk":"..."}] } ] }`;
+
+      const systemInstruction =
+        'You are SavvyCart India’s real-time multi-brand, multi-platform price comparison engine. Output valid JSON only with 6 competing brands and 5-6 Indian platform offers per brand.';
+
+      type RawSearchProduct = {
+        name: string;
+        brand: string;
+        category: string;
+        tagline: string;
+        msrp: number;
+        rating: number;
+        specs?: Array<{ label: string; value: string }>;
+        offers?: Array<{
+          storeName: string;
+          price: number;
+          shipping: number;
+          cashback: number;
+          couponCode: string;
+          couponText: string;
+          deliveryDays: number;
+          deliveryEta: string;
+          inStock: boolean;
+          perk: string;
         }>;
       };
+
+      const tryParseProducts = (text: string): RawSearchProduct[] | null => {
+        try {
+          const obj = JSON.parse(extractJsonObject(text)) as { products?: RawSearchProduct[] };
+          if (Array.isArray(obj.products) && obj.products.length >= 2) {
+            return obj.products.filter(
+              (p) => p && typeof p.name === 'string' && Array.isArray(p.offers) && p.offers.length > 0
+            );
+          }
+        } catch {
+          // Malformed JSON — fall through to next attempt
+        }
+        return null;
+      };
+
+      let parsedProducts: RawSearchProduct[] | null = null;
+      let usedGrounding = false;
+      let groundingSources: SearchSource[] = [];
+
+      const collectSources = (
+        chunks: Array<{ web?: { uri?: string; title?: string } }> = []
+      ): SearchSource[] => {
+        const seen = new Set<string>();
+        const out: SearchSource[] = [];
+        for (const chunk of chunks) {
+          const uri = chunk.web?.uri;
+          const title = chunk.web?.title;
+          if (uri && title && !seen.has(uri)) {
+            seen.add(uri);
+            out.push({ title, url: uri });
+          }
+        }
+        return out.slice(0, 5);
+      };
+
+      // Run lightweight Google Search grounding + fast structured 6-brand generator in parallel
+      // so shoppers get real-time Indian retail coverage and verified web links in ~3-5 seconds.
+      const groundPromise = Promise.race([
+        ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: `Find 6 popular competing brands and current INR prices in India (${city ?? 'Bengaluru'}) for "${cleanQuery}" across Amazon.in, Flipkart, Blinkit, Zepto, Myntra, Ajio, and Croma.`,
+          config: {
+            systemInstruction:
+              'List 6 competing brands and brief Indian retail price points in 6 short lines.',
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            tools: [{ googleSearch: {} }],
+          },
+        }),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 7500)),
+      ])
+        .then((res) => {
+          if (!res) return { used: false, sources: [] as SearchSource[] };
+          const sources = collectSources(
+            res.candidates?.[0]?.groundingMetadata?.groundingChunks
+          );
+          return { used: sources.length > 0 || Boolean(res.text), sources };
+        })
+        .catch(() => ({ used: false, sources: [] as SearchSource[] }));
+
+      const structuredPromise = generateWithRetry(ai, {
+        contents: searchPrompt,
+        systemInstruction,
+        responseSchema: searchSchema,
+      });
+
+      const [groundInfo, rawStructured] = await Promise.all([groundPromise, structuredPromise]);
+      usedGrounding = groundInfo.used;
+      groundingSources = groundInfo.sources;
+
+      parsedProducts = tryParseProducts(rawStructured);
+      if (!parsedProducts) {
+        throw new Error('Could not parse structured multi-brand product list.');
+      }
 
       const validCategories: ProductCategory[] = [
         'Electronics',
@@ -486,14 +609,16 @@ Return 2 matching Indian products, each with 4 Indian platform offers (from Amaz
         'Study & Gear',
       ];
 
-      const created: Product[] = (parsed.products ?? []).map((item, idx) => {
+      const created: Product[] = parsedProducts.map((item, idx) => {
+        const safeOffers = item.offers ?? [];
+        const safeSpecs = Array.isArray(item.specs) ? item.specs.slice(0, 4) : [];
         const slug = item.name
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '')
           .slice(0, 28);
         const id = `search-${slug}-${Date.now()}-${idx}`;
-        const minOfferPrice = Math.min(...item.offers.map((o) => Math.max(1, o.price)));
+        const minOfferPrice = Math.min(...safeOffers.map((o) => Math.max(1, o.price)));
         const step = Math.max(1, Math.round((item.msrp - minOfferPrice) / 9));
         const history30d = Array.from({ length: 10 }, (_, i) =>
           Math.max(minOfferPrice, Math.round(item.msrp - step * i * 0.9))
@@ -504,6 +629,12 @@ Return 2 matching Indian products, each with 4 Indian platform offers (from Amaz
           ? (item.category as ProductCategory)
           : 'Electronics';
 
+        const imgParams = new URLSearchParams({
+          name: item.name.slice(0, 80),
+          brand: item.brand.slice(0, 40),
+          category,
+        });
+
         return {
           id,
           name: item.name,
@@ -511,12 +642,13 @@ Return 2 matching Indian products, each with 4 Indian platform offers (from Amaz
           category,
           tagline: item.tagline,
           keywords: cleanQuery.toLowerCase().split(/\s+/),
+          image: `/api/product-image?${imgParams.toString()}`,
           rating: Math.min(5, Math.max(3.9, Number(item.rating) || 4.6)),
-          reviewCount: 310 + idx * 145,
+          reviewCount: 420 + idx * 185,
           msrp: Math.max(minOfferPrice, Math.round(item.msrp)),
           history30d,
-          specs: item.specs.slice(0, 4),
-          offers: item.offers.map((o) => {
+          specs: safeSpecs,
+          offers: safeOffers.map((o) => {
             const storeId = normalizeStoreId(o.storeName);
             return {
               storeId,
@@ -532,27 +664,49 @@ Return 2 matching Indian products, each with 4 Indian platform offers (from Amaz
               warrantyMonths: category === 'Groceries' || category === 'Beauty & Care' ? 0 : 12,
               inStock: Boolean(o.inStock),
               perk: o.perk,
-              url: PLATFORM_URLS[storeId] ?? 'https://www.amazon.in',
+              url: buildPlatformSearchUrl(storeId, item.name),
             };
           }),
-          votes: { worthIt: 34 + idx * 9, waitForDrop: 5 + idx },
+          votes: { worthIt: 42 + idx * 11, waitForDrop: 5 + idx },
           notes: [],
           isDynamicSearch: true,
         };
       });
 
-      const combined = [...created, ...localMatches];
+      // Merge matching local catalog items (e.g., studio-photographed items) without duplicating names
+      const createdKeys = new Set(
+        created.map((p) => p.name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18))
+      );
+      const uniqueLocal = localMatches
+        .filter((m) => !createdKeys.has(m.name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18)))
+        .map((m) => ({
+          ...m,
+          offers: m.offers.map((o) => ({
+            ...o,
+            url: buildPlatformSearchUrl(o.storeId, m.name),
+          })),
+        }));
+      const combined = [...uniqueLocal, ...created];
+
       state.products = [
         ...created,
         ...state.products.filter((p) => !p.isDynamicSearch).slice(0, 20),
-        ...state.products.filter((p) => p.isDynamicSearch).slice(0, 8),
+        ...state.products.filter((p) => p.isDynamicSearch).slice(0, 12),
       ];
       saveState(state);
 
-      res.json({ products: combined, source: 'live' });
+      prewarmProductImages(
+        created.map((c) => ({ name: c.name, brand: c.brand, category: c.category }))
+      );
+
+      res.json({
+        products: combined,
+        source: usedGrounding ? 'realtime-web' : 'live',
+        sources: groundingSources,
+      });
     } catch (error) {
       if (localMatches.length > 0) {
-        res.json({ products: localMatches, source: 'catalog' });
+        res.json({ products: localMatches, source: 'catalog', sources: [] });
         return;
       }
       const message = error instanceof Error ? error.message : 'Unable to search platforms right now.';

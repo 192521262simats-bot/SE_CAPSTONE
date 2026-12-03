@@ -175,3 +175,9 @@ export interface ChatMessage {
   routeLabel?: ChatRouteLabel;
   recommendedProductIds?: string[];
 }
+
+export interface SearchSource {
+  title: string;
+  url: string;
+}
+

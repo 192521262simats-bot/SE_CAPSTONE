@@ -13,6 +13,7 @@ import type {
   IndianPlatformId,
   Product,
   SaverProfile,
+  SearchSource,
   ShoppingPriority,
   WatchlistItem,
 } from './types/shop';
@@ -69,6 +70,10 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [dynamicResults, setDynamicResults] = useState<Product[]>([]);
   const [activeSearchLabel, setActiveSearchLabel] = useState<string | null>(null);
+  const [searchSources, setSearchSources] = useState<SearchSource[]>([]);
+  const [searchSourceMode, setSearchSourceMode] = useState<'realtime-web' | 'live' | 'catalog' | null>(
+    null
+  );
   const [searchingLive, setSearchingLive] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
@@ -267,6 +272,26 @@ export default function App() {
     [products, location]
   );
 
+  const visibleBrandCount = useMemo(
+    () => new Set(filteredProducts.map((p) => p.brand.trim().toLowerCase())).size,
+    [filteredProducts]
+  );
+
+  const visiblePlatformCount = useMemo(() => {
+    const stores = new Set<string>();
+    for (const p of filteredProducts) {
+      for (const o of p.offers) {
+        if (
+          o.inStock &&
+          !location.unavailablePlatforms.includes(o.storeId as IndianPlatformId)
+        ) {
+          stores.add(o.storeId);
+        }
+      }
+    }
+    return stores.size;
+  }, [filteredProducts, location]);
+
   function addDealIq(points: number) {
     setUserDealIq((prev) => prev + points);
   }
@@ -276,6 +301,8 @@ export default function App() {
     if (!activeQ) {
       setDynamicResults([]);
       setActiveSearchLabel(null);
+      setSearchSources([]);
+      setSearchSourceMode(null);
       setSearchError(null);
       return;
     }
@@ -295,18 +322,31 @@ export default function App() {
           pincode: location.pincode,
         }),
       });
-      const data = (await res.json()) as { products?: Product[]; error?: string };
+      const data = (await res.json()) as {
+        products?: Product[];
+        source?: 'realtime-web' | 'live' | 'catalog';
+        sources?: SearchSource[];
+        error?: string;
+      };
       if (!res.ok || !data.products) {
         setSearchError(data.error ?? 'Could not search Indian platforms right now.');
       } else {
         setDynamicResults(data.products);
         setActiveSearchLabel(activeQ);
+        setSearchSources(Array.isArray(data.sources) ? data.sources : []);
+        setSearchSourceMode(data.source ?? 'live');
         setProducts((prev) => {
           const fresh = data.products!;
           const existingIds = new Set(fresh.map((f) => f.id));
           return [...fresh, ...prev.filter((p) => !existingIds.has(p.id) && !p.isDynamicSearch)];
         });
         addDealIq(10);
+        setTimeout(() => {
+          document.getElementById('catalog-results')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        }, 80);
       }
     } catch {
       setSearchError('Network error while searching Indian platforms.');
@@ -319,6 +359,8 @@ export default function App() {
     setSearchQuery('');
     setDynamicResults([]);
     setActiveSearchLabel(null);
+    setSearchSources([]);
+    setSearchSourceMode(null);
     setSearchError(null);
   }
 
@@ -720,7 +762,9 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3">
                   {activeSearchLabel && (
                     <span className="text-xs text-blue-700 font-medium">
-                      Live results for &ldquo;{activeSearchLabel}&rdquo;
+                      {searchSourceMode === 'realtime-web' ? 'Real-time web search' : 'Live results'}{' '}
+                      for &ldquo;{activeSearchLabel}&rdquo; · {visibleBrandCount} brands across{' '}
+                      {visiblePlatformCount} platforms
                     </span>
                   )}
                   {selectedPlatform !== 'all' && (
@@ -747,6 +791,24 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              {activeSearchLabel && searchSources.length > 0 && (
+                <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+                  <span className="font-semibold text-slate-800">Verified web sources:</span>
+                  {searchSources.map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-700 hover:text-blue-900 underline truncate max-w-[220px]"
+                      title={src.title}
+                    >
+                      {src.title}
+                    </a>
+                  ))}
+                </div>
+              )}
 
               {loadingCatalog ? (
                 <div className="bg-white border border-slate-200 rounded-2xl p-12 flex items-center justify-center gap-3 text-sm text-slate-500">

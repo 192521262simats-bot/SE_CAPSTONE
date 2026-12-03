@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { BellRing, CheckCircle2, RefreshCw, ShoppingBag, Trash2 } from 'lucide-react';
+import { BellRing, CheckCircle2, RefreshCw, Trash2 } from 'lucide-react';
 import type { CityLocation, CurrencyCode, Product, WatchlistItem } from '../types/shop';
 import { formatPrice, getBestOffer, getNetCost } from '../utils/pricing';
+import { getProductImageSrc } from '../utils/productImage';
 
 interface WatchlistViewProps {
   products: Product[];
@@ -85,18 +86,18 @@ export function WatchlistView({
                 className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
               >
                 <div className="flex items-start gap-4">
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      referrerPolicy="no-referrer"
-                      className="w-24 h-20 rounded-lg object-cover bg-slate-100 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-24 h-20 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-blue-600 shrink-0">
-                      <ShoppingBag className="w-6 h-6" />
-                    </div>
-                  )}
+                  <img
+                    src={getProductImageSrc(product)}
+                    alt={product.name}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      const fallback = getProductImageSrc(product, true);
+                      if (e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
+                    className="w-24 h-20 rounded-lg object-cover bg-slate-100 shrink-0"
+                  />
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <button
